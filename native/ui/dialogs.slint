@@ -1,0 +1,189 @@
+import { TextEdit, ListView, AboutSlint } from "std-widgets.slint";
+import { Ui, Row, Btn, Tap, Chip, Txt, Head, Small, Flex, Rule, Field, Panel, Empty } from "base.slint";
+import { Mini } from "calendar.slint";
+component Choices inherits Rectangle {
+    vertical-stretch:1;
+    property <int> index:Ui.cursor;
+    changed index=>{if Ui.modal == "search" {options.ensure-row-visible(Ui.cursor,instant);}}
+    options:=ListView {
+        for r[i] in Ui.options:Rectangle {
+            height:48px;border-radius:8px;
+            background:h.has-hover || (Ui.modal == "search" && Ui.cursor == i) || r.chosen ? Ui.mint : transparent;
+            h:=Tap{clicked=>{Ui.act("select",r.uid);}}
+            HorizontalLayout {padding-left:10px;padding-right:8px;spacing:10px;
+                if Ui.modal != "search" && Ui.modal != "note":Rectangle {width:18px;Rectangle {height:18px;border-radius:5px;
+                    background:r.chosen ? Ui.green : Ui.bg;border-width:1px;border-color:r.chosen ? Ui.green : Ui.pale;
+                    if r.chosen:Image {source:@image-url("icons/check.svg");colorize:Ui.bg;width:14px;height:14px;}}
+                }
+                Txt {text:r.name;horizontal-stretch:1;font-weight:550;}
+                Small {text:r.meta;max-width:190px;}
+                if Ui.modal == "todo":Btn {icon:@image-url("icons/arrow-up-right.svg");hint:"打开资料";clicked=>{Ui.act("open",r.uid);}}
+                if Ui.modal == "file":Btn {icon:@image-url("icons/arrow-up-right.svg");hint:"查看待办";clicked=>{Ui.act("todo",r.uid);}}
+            }
+        }
+    }
+    if Ui.options.length == 0:Small {text:Ui.query != "" ? "没有匹配的结果" : Ui.modal == "todo" ? "可以拖入文件，或点击上传" : "暂无记录";horizontal-alignment:center;}
+}
+component Query inherits Field {
+    value <=> Ui.query;
+    placeholder:Ui.modal == "search" ? "搜索待办、随手记、资料…" : Ui.modal == "file" ? "搜索待办" : "搜索资料";
+    edited=>{Ui.act("query","");}
+    moved(step)=>{Ui.act("cursor",step);}
+    accepted=>{Ui.act("enter","");}
+    init=>{if Ui.modal == "search" {self.focus();}}
+}
+component Editor inherits Rectangle {
+    vertical-stretch:1;
+    VerticalLayout {x:0;y:0;width:100%;height:100%;spacing:10px;
+        Field {value <=> Ui.name;placeholder:Ui.modal == "todo" ? "待办标题" : "随手记标题";size:17px;height:44px;
+            init=>{self.focus();}edited=>{Ui.dirty = true;}accepted=>{Ui.act("save","");}}
+        if Ui.modal == "todo":HorizontalLayout {height:38px;spacing:7px;
+            Btn{icon:@image-url("icons/calendar-days.svg");hint:"选择日期";active:true;clicked=>{Ui.act("move","draft");}}
+            Field {width:140px;placeholder:"年-月-日";value <=> Ui.due;edited=>{Ui.dirty = true;}}
+            Small {text:"开始";}
+            Field {width:82px;placeholder:"09:00";value <=> Ui.begin;edited=>{Ui.dirty = true;}}
+            Small {text:"截止";}
+            Field {width:82px;placeholder:"10:00";value <=> Ui.end;edited=>{Ui.dirty = true;}}
+            Flex{}
+            Btn {label:Ui.finished ? "已完成" : "未完成";active:Ui.finished;clicked=>{Ui.finished = !Ui.finished;Ui.dirty = true;}}
+        }
+        TextEdit {text <=> Ui.body;placeholder-text:Ui.modal == "todo" ? "添加备注…" : "记录想法…";wrap:word-wrap;
+            height:Ui.modal == "todo" ? min(104px,root.height * 0.21) : root.height * 0.53;edited(text)=>{Ui.dirty = true;}}
+        if Ui.source != "":Btn {label:Ui.source;icon:@image-url("icons/notebook-pen.svg");fg:Ui.green;left:true;width:100%;clicked=>{Ui.act("source","");}}
+        if Ui.modal == "todo":HorizontalLayout {height:36px;spacing:9px;
+            Txt {text:"关联资料   " + Ui.selected;font-weight:600;}
+            Flex{}
+            Query {width:208px;height:34px;}
+            Btn {label:"上传";icon:@image-url("icons/upload.svg");fg:Ui.green;clicked=>{Ui.act("upload","");}}
+        }
+        if Ui.modal == "note":Small {text:"关联待办   " + Ui.selected;}
+        Choices{}
+    }
+}
+component Document inherits Rectangle {
+    vertical-stretch:1;
+    VerticalLayout {x:0;y:0;width:100%;height:100%;spacing:10px;
+        Head {text:Ui.name;}
+        Small {text:Ui.detail;}
+        Panel {height:root.height * 0.32;clip:true;
+            if Ui.has-pic:Image {source:Ui.picture;image-fit:contain;width:100%;height:100%;}
+            if !Ui.has-pic:TextEdit {x:1px;y:1px;width:parent.width - 2px;height:parent.height - 2px;read-only:true;text:Ui.body;wrap:word-wrap;}
+        }
+        HorizontalLayout {height:34px;spacing:8px;
+            Btn {label:"打开文件";outlined:true;icon:@image-url("icons/arrow-up-right.svg");clicked=>{Ui.act("open","");}}
+            Btn {label:"所在目录";icon:@image-url("icons/folder-open.svg");clicked=>{Ui.act("reveal","");}}
+            Flex{}
+            if !Ui.managed:Btn {label:"转为本地副本";fg:Ui.green;clicked=>{Ui.act("local","");}}
+        }
+        HorizontalLayout {height:38px;spacing:8px;
+            Txt {text:"关联待办   " + Ui.selected;font-weight:600;}
+            Flex{}Query {width:238px;}
+        }
+        Choices{}
+    }
+}
+component Settings inherits Rectangle {
+    vertical-stretch:1;
+    VerticalLayout {spacing:12px;
+        HorizontalLayout {height:38px;spacing:9px;
+            Head {text:"外观";}Flex{}
+            Btn {label:"浅色";icon:@image-url("icons/sun.svg");active:!Ui.dark;clicked=>{if Ui.dark {Ui.act("dark","");}}}
+            Btn {label:"深色";icon:@image-url("icons/moon.svg");active:Ui.dark;clicked=>{if !Ui.dark {Ui.act("dark","");}}}
+        }
+        Rule{}
+        Head {text:"便携工作区";}
+        Small {text:Ui.root-path;}
+        HorizontalLayout {height:38px;spacing:8px;
+            Btn {label:"打开数据目录";outlined:true;clicked=>{Ui.act("folder","data");}}
+            Btn {label:"打开资料库";outlined:true;clicked=>{Ui.act("folder","library");}}
+            Flex{}
+            Btn {label:"导出 JSON";active:true;clicked=>{Ui.act("export","");}}
+        }
+        Small {text:"完整备份时请退出应用，一起复制 data 和 library。JSON 不包含文件副本。";}
+        Rule{}
+        Small {text:"Ctrl + K 搜索      Ctrl + N 新建待办      Ctrl + Shift + N 随手记      Ctrl + Enter 保存";}
+        Rectangle {vertical-stretch:1;}
+        HorizontalLayout {height:96px;
+            VerticalLayout {alignment:center;spacing:6px;
+                Head {text:"关于案序 R    0.6.0";}
+                Small {text:"Rust   ·   SQLite   ·   本地工作区";}
+            }
+            Flex{}
+            AboutSlint {}
+        }
+    }
+}
+component Shade inherits Rectangle {
+    background:#11283360;
+    Tap {clicked=>{Ui.act("close","");}}
+}
+export component Dialogs inherits Rectangle {
+    if Ui.modal != "":Shade{}
+    if Ui.modal != "":Panel {
+        width:620px;height:min(root.height - 34px,Ui.modal == "search" ? 480px : Ui.modal == "settings" ? 492px : 660px);
+        TouchArea{}
+        VerticalLayout {padding:22px;spacing:12px;
+            HorizontalLayout {height:34px;spacing:4px;
+                Head {text:Ui.title;font-size:20px;}
+                Flex{}
+                if Ui.modal == "todo" || Ui.modal == "note":Btn {icon:Ui.pinned ? @image-url("icons/favorite.svg") : @image-url("icons/star.svg");fg:Ui.pinned ? #db912c : Ui.dim;hint:"标星";clicked=>{Ui.pinned = !Ui.pinned;Ui.dirty = true;}}
+                Btn {icon:@image-url("icons/x.svg");hint:"关闭";clicked=>{Ui.act("close","");}}
+            }
+            if Ui.modal == "search":Query{}
+            if Ui.modal == "search":Choices{}
+            if Ui.modal == "search":Small {text:"↑ ↓ 选择     Enter 打开     Esc 关闭";}
+            if Ui.modal == "settings":Settings{}
+            if Ui.modal == "todo" || Ui.modal == "note":Editor{}
+            if Ui.modal == "file":Document{}
+            if Ui.modal != "search" && Ui.modal != "settings":HorizontalLayout {height:38px;spacing:8px;
+                if Ui.existing:Btn {icon:@image-url("icons/trash-2.svg");label:Ui.modal == "file" ? "移除" : "删除";fg:Ui.red;clicked=>{Ui.act("delete","");}}
+                if Ui.modal == "note":Btn {label:"保存并转待办";fg:Ui.green;clicked=>{Ui.act("save-convert","");}}
+                Flex{}
+                Btn {label:"取消";clicked=>{Ui.act("close","");}}
+                Btn {primary:true;label:Ui.modal == "file" ? "保存关联" : "保存";pad:22px;clicked=>{Ui.act("save","");}}
+            }
+        }
+    }
+    if Ui.picker:Shade{}
+    if Ui.picker:Panel {width:392px;height:428px;
+        TouchArea{}
+        VerticalLayout {padding:18px;spacing:9px;
+            HorizontalLayout {height:34px;
+                Head {text:"选择日期";horizontal-stretch:1;}
+                Btn {icon:@image-url("icons/x.svg");hint:"取消";clicked=>{Ui.act("close","");}}
+            }
+            Mini {picker:true;}
+            Rule{}
+            HorizontalLayout {height:34px;spacing:4px;
+                for s[i] in ["今天","明天","下周一","无日期"]:Btn {label:s;active:i == 0;clicked=>{Ui.act("shortcut",i);}}
+            }
+        }
+    }
+    if Ui.confirm != "":Shade{}
+    if Ui.confirm != "":Panel {width:416px;height:186px;
+        TouchArea{}
+        VerticalLayout {padding:22px;spacing:14px;
+            Head {text:"确认操作";}
+            Txt {text:Ui.confirm;wrap:word-wrap;vertical-stretch:1;}
+            HorizontalLayout {height:36px;spacing:12px;
+                Flex{}
+                Btn {label:"取消";clicked=>{Ui.act("close","");}}
+                Btn {label:"确认";pad:24px;primary:true;clicked=>{Ui.act("yes","");}}
+            }
+        }
+    }
+    if Ui.busy || Ui.dragging:Shade {background:#10333760;
+        Panel {width:310px;height:96px;
+            Head {text:Ui.busy ? "正在复制本地资料…" : "松开鼠标，上传到资料库";horizontal-alignment:center;}
+        }
+    }
+    if Ui.toast != "":Rectangle {
+        width:min(root.width - 60px,message.preferred-width + 154px);height:48px;y:root.height - 66px;
+        background:#193840;border-radius:11px;
+        HorizontalLayout {padding-left:18px;padding-right:8px;spacing:5px;
+            message:=Txt {text:Ui.toast;color:white;horizontal-stretch:1;}
+            if Ui.undo:Btn {label:"撤销";fg:#85efdc;clicked=>{Ui.act("undo","");}}
+            Btn {icon:@image-url("icons/x.svg");fg:white;hint:"隐藏";clicked=>{Ui.toast = "";}}
+        }
+    }
+}

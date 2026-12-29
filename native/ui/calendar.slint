@@ -1,0 +1,154 @@
+import { Ui, Row, Day, Btn, Txt, Head, Small, Rule, Panel, Tap, Flex, Empty } from "base.slint";
+import { ListView, ScrollView } from "std-widgets.slint";
+
+component WeekNames inherits Rectangle {
+    height:24px;
+    HorizontalLayout {for day[i] in ["一","二","三","四","五","六","日"]:Small {text:day;horizontal-alignment:center;horizontal-stretch:1;color:i > 4 ? Ui.green : Ui.dim;}}
+}
+export component Mini inherits Rectangle {
+    in property <bool> picker;
+    private property <[Day]> dates:picker ? Ui.pick-days : Ui.days;
+    vertical-stretch:1;
+    VerticalLayout {spacing:2px;
+        HorizontalLayout {height:34px;
+            Head {text:root.picker ? Ui.pick-title : Ui.month;horizontal-stretch:1;}
+            Btn {icon:@image-url("icons/chevron-left.svg");hint:"上月";clicked=>{Ui.act("flip","-1");}}
+            Btn {label:"今天";size:13px;clicked=>{Ui.act("flip","0");}}
+            Btn {icon:@image-url("icons/chevron-right.svg");hint:"下月";clicked=>{Ui.act("flip","1");}}
+        }
+        WeekNames{}
+        Rectangle {vertical-stretch:1;
+            for d[i] in root.dates:Rectangle {
+                x:mod(i,7) * self.width;y:floor(i / 7) * self.height;
+                width:parent.width / 7;height:parent.height / max(1,root.dates.length / 7);
+                Rectangle {width:min(parent.width - 3px,parent.height - 1px,37px);height:self.width;border-radius:9px;
+                    background:d.active ? Ui.green : h.has-hover || d.today ? Ui.mint : transparent;
+                    Txt {text:d.n;color:d.active ? Ui.bg : d.today ? Ui.green : d.outside ? Ui.pale : Ui.ink;font-size:13px;font-weight:d.today || d.active ? 700 : 500;horizontal-alignment:center;}
+                    if d.count > 0:Rectangle {width:4px;height:4px;y:parent.height - 5px;border-radius:2px;background:d.active ? Ui.bg : d.late ? Ui.red : Ui.green;}
+                }
+                h:=Tap {clicked=>{Ui.act(root.picker ? "pick" : "date",d.date);}}
+            }
+        }
+    }
+}
+component Token inherits Rectangle {
+    in property <Row> task;
+    border-radius:4px;background:h.has-hover ? Ui.line : Ui.tint(task.kind);clip:true;
+    Txt {x:5px;width:parent.width - 9px;text:root.task.name;color:Ui.tone(root.task.kind);font-size:12px;}
+    h:=Tap {clicked=>{Ui.act("todo",root.task.uid);}}
+}
+component MonthGrid inherits Rectangle {
+    VerticalLayout {
+        WeekNames{}
+        Rectangle {vertical-stretch:1;background:Ui.line;
+            for d[i] in Ui.days:Rectangle {
+                x:mod(i,7) * self.width;y:floor(i / 7) * self.height;
+                width:parent.width / 7;height:parent.height / max(1,Ui.days.length / 7);
+                Rectangle {x:1px;y:1px;width:parent.width - 1px;height:parent.height - 1px;clip:true;
+                    background:d.active ? Ui.mint : hit.has-hover || d.outside ? Ui.faint : Ui.bg;
+                    border-width:d.active ? 1px : 0;border-color:Ui.green;
+                    hit:=Tap{clicked=>{Ui.act("date",d.date);}double-clicked=>{Ui.act("new",d.date);}}
+                    Rectangle {x:5px;y:4px;width:25px;height:25px;border-radius:8px;background:d.today ? Ui.green : transparent;
+                        Txt {text:d.n;horizontal-alignment:center;color:d.today ? Ui.bg : d.outside ? Ui.pale : Ui.ink;font-weight:600;}
+                    }
+                    Small{x:33px;y:4px;width:parent.width - 37px;height:25px;text:d.lunar;color:d.outside ? Ui.pale : Ui.dim;font-size:11px;}
+                    property <int> capacity:max(1,floor((self.height - 32px) / 23px));
+                    for r[j] in d.entries:Token {x:4px;width:parent.width - 8px;y:32px + j * 23px;height:21px;task:r;visible:j < parent.capacity && (d.entries.length <= parent.capacity || j < parent.capacity - 1);}
+                    if d.entries.length > self.capacity:Small {x:9px;y:32px + (parent.capacity - 1) * 23px;height:20px;text:"+ \{d.entries.length - parent.capacity + 1} 项";color:Ui.green;}
+                }
+            }
+        }
+    }
+}
+component WeekGrid inherits Rectangle {
+    property <length> gutter:48px;
+    property <length> column-size:(view.visible-width - gutter)/7;
+    VerticalLayout {
+        Rectangle {height:78px;
+            Small {x:0;width:root.gutter;text:"全天";y:44px;height:26px;}
+            for d[i] in Ui.week:Rectangle {
+                x:root.gutter + root.column-size * i;width:root.column-size;
+                background:d.active ? Ui.mint : h.has-hover ? Ui.faint : transparent;
+                h:=Tap {clicked=>{Ui.act("date",d.date);}}
+                Txt {y:0;text:["一","二","三","四","五","六","日"][i] + "  " + d.n;horizontal-alignment:center;height:23px;color:d.today || d.active ? Ui.green : Ui.ink;font-weight:650;}
+                Small {text:d.lunar;horizontal-alignment:center;y:23px;height:18px;}
+                if d.anytime.length == 1:Token {x:3px;y:46px;height:24px;width:parent.width - 6px;task:d.anytime[0];}
+                if d.anytime.length > 1:Btn {y:46px;height:24px;width:parent.width;active:true;label:d.anytime.length + " 项全天";size:12px;clicked=>{Ui.act("date",d.date);}}
+            }
+        }
+        view:=ScrollView {
+            vertical-stretch:1;content-height:24 * 64px;horizontal-scrollbar-policy:always-off;
+            init=>{self.content-y = -7 * 64px;}
+            for i in 24:Small {x:0;y:i * 64px;width:root.gutter;text:i + ":00";}
+            for d[i] in Ui.week:Rectangle {
+                x:root.gutter + root.column-size * i;width:root.column-size;height:24 * 64px;
+                background:d.active ? Ui.mint.transparentize(0.7) : Ui.bg;
+                Rectangle{x:0;width:1px;background:Ui.line;}
+                for j in 24:Rule{y:j * 64px;}
+                property <int> a:max(0,min(47,floor(track.pressed-y / 32px)));
+                property <int> b:max(0,min(47,floor(track.mouse-y / 32px)));
+                if track.pressed:Rectangle{y:min(parent.a,parent.b) * 32px;height:(abs(parent.b - parent.a) + 1) * 32px;background:Ui.mint;border-width:1px;border-color:Ui.green;}
+                track:=Tap {
+                    pointer-event(e)=>{
+                        if e.kind == PointerEventKind.up && e.button == PointerEventButton.left {
+                            Ui.slot(d.date,min(parent.a,parent.b)*30,(max(parent.a,parent.b)+1)*30);
+                        }
+                    }
+                }
+                for t in d.timed:Rectangle {
+                    x:t.lane * parent.width / max(1,t.lanes) + 2px;width:parent.width / max(1,t.lanes) - 4px;
+                    y:t.start * 64px / 60;height:max(30px,t.span * 64px / 60 - 2px);
+                    background:hh.has-hover ? Ui.line : Ui.tint(t.kind);border-radius:5px;clip:true;
+                    Rectangle {x:0;width:3px;background:Ui.tone(t.kind);}
+                    Txt {x:6px;y:2px;width:parent.width - 9px;height:21px;text:t.name;font-size:12px;color:Ui.tone(t.kind);font-weight:600;}
+                    if self.height >= 38px:Small{x:6px;y:22px;height:16px;width:parent.width - 9px;text:t.extra;font-size:11px;}
+                    hh:=Tap {clicked=>{Ui.act("todo",t.uid);}}
+                }
+                if d.today:Rectangle{y:Ui.minute * 64px / 60;height:2px;background:Ui.red;}
+            }
+        }
+    }
+}
+export component Schedule inherits Rectangle {
+    in-out property <bool> aside:true;
+    VerticalLayout {spacing:12px;
+        HorizontalLayout {height:36px;spacing:4px;
+            Head {text:Ui.page == 2 ? Ui.month : Ui.range;horizontal-stretch:1;font-size:19px;}
+            Btn {icon:@image-url("icons/chevron-left.svg");hint:"上一页";clicked=>{Ui.act("flip","-1");}}
+            Btn {label:"今天";outlined:true;clicked=>{Ui.act("flip","0");}}
+            Btn {icon:@image-url("icons/chevron-right.svg");hint:"下一页";clicked=>{Ui.act("flip","1");}}
+            Btn {label:"月";active:Ui.page == 2;clicked=>{Ui.act("page","2");}}
+            Btn {label:"周";active:Ui.page == 3;clicked=>{Ui.act("page","3");}}
+            Btn {icon:@image-url("icons/panel-left.svg");active:root.aside;hint:"当日日程";clicked=>{root.aside = !root.aside;}}
+        }
+        HorizontalLayout {spacing:16px;
+            Rectangle {horizontal-stretch:1;
+                if Ui.page == 2:MonthGrid{}
+                if Ui.page == 3:WeekGrid{}
+            }
+            if root.aside:Panel {width:min(295px,root.width * 0.25);
+                VerticalLayout {padding:14px;spacing:8px;
+                    HorizontalLayout {height:36px;
+                        Head {text:Ui.day-label;horizontal-stretch:1;}
+                        Btn {icon:@image-url("icons/plus.svg");active:true;hint:"添加当天待办";clicked=>{Ui.act("new",Ui.date);}}
+                    }
+                    Rule{}
+                    Rectangle {vertical-stretch:1;
+                        if Ui.agenda.length == 0:Empty{title:"当天暂无安排";help:"点击 + 添加待办";}
+                        ListView {for r in Ui.agenda:Rectangle {height:72px;border-radius:9px;background:h.has-hover ? Ui.faint : transparent;
+                            h:=Tap {clicked=>{Ui.act("todo",r.uid);}}
+                            VerticalLayout {alignment:center;spacing:5px;
+                                Small {text:r.extra == "" ? "全天" : r.extra;color:Ui.tone(r.kind);}
+                                HorizontalLayout {spacing:6px;
+                                    Btn {icon:@image-url("icons/circle-check.svg");fg:r.done ? Ui.green : Ui.pale;width:24px;height:24px;hint:"完成";clicked=>{Ui.act("done",r.uid);}}
+                                    Txt {text:r.name;color:r.done ? Ui.dim : Ui.ink;horizontal-stretch:1;}
+                                }
+                            }
+                        }}
+                    }
+                    Small {text:Ui.page == 2 ? "双击日期新建待办" : "拖选时间段新建待办";}
+                }
+            }
+        }
+    }
+}

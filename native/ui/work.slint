@@ -1,0 +1,177 @@
+import { ListView } from "std-widgets.slint";
+import { Ui, Row, Chip, Panel, Btn, Flex, Field, Tap, Txt, Head, Small, Rule, Empty } from "base.slint";
+import { Mini } from "calendar.slint";
+
+component Task inherits Rectangle {
+    in property <Row> item;
+    height:66px;background:hit.has-hover ? Ui.faint : Ui.bg;
+    border-radius:9px;
+    hit:=Tap{clicked=>{Ui.act("todo",root.item.uid);}}
+    HorizontalLayout {
+        padding-left:10px;padding-right:6px;spacing:6px;
+        Rectangle {width:28px;
+            Rectangle {width:18px;height:18px;border-radius:9px;
+                background:root.item.done ? Ui.green : tick.has-hover ? Ui.mint : transparent;
+                border-color:root.item.done || tick.has-hover ? Ui.green : Ui.pale;border-width:1.4px;
+                if root.item.done:Image {source:@image-url("icons/check.svg");colorize:Ui.bg;width:14px;height:14px;}
+            }
+            tick:=Tap{accessible-role:checkbox;accessible-label:"切换完成状态";clicked=>{Ui.act("done",root.item.uid);}}
+        }
+        VerticalLayout {alignment:center;spacing:4px;horizontal-stretch:1;
+            Txt {text:root.item.name;color:root.item.done ? Ui.dim : Ui.ink;font-weight:600;}
+            Small {text:root.item.meta;}
+        }
+        if root.item.tag != "":Chip {label:root.item.tag;kind:root.item.kind;}
+        if !root.item.done:Btn{icon:@image-url("icons/calendar-clock.svg");hint:"修改日期";clicked=>{Ui.act("move",root.item.uid);}}
+        Btn {icon:root.item.star ? @image-url("icons/favorite.svg") : @image-url("icons/star.svg");fg:root.item.star ? #db912c : Ui.dim;hint:"标星";clicked=>{Ui.act("star",root.item.uid);}}
+    }
+    Rule{y:parent.height - 1px;x:44px;width:parent.width - 54px;}
+}
+
+component Note inherits Rectangle {
+    in property <Row> item;
+    height:64px;background:hit.has-hover ? Ui.faint : transparent;border-radius:8px;
+    hit:=Tap{clicked=>{Ui.act("note",root.item.uid);}}
+    HorizontalLayout {spacing:10px;padding-left:4px;
+        Rectangle {width:32px;Rectangle {height:32px;border-radius:8px;background:root.item.star ? Ui.gold : Ui.rail;
+            Image {source:root.item.star ? @image-url("icons/favorite.svg") : @image-url("icons/notebook-pen.svg");width:15px;height:15px;colorize:root.item.star ? #d38922 : Ui.dim;}}
+        }
+        VerticalLayout {alignment:center;spacing:4px;horizontal-stretch:1;
+            Txt {text:root.item.name;font-weight:600;}
+            Small {text:root.item.meta;}
+        }
+        Btn {label:root.item.tag;fg:Ui.green;size:12px;pad:5px;clicked=>{Ui.act("convert",root.item.uid);}}
+    }
+}
+
+export component Home inherits Rectangle {
+    HorizontalLayout {spacing:24px;
+        VerticalLayout {spacing:10px;horizontal-stretch:1;
+            Rectangle {
+                height:min(116px,root.height * 0.17);border-radius:15px;clip:true;background:Ui.mint;
+                Image {source:@image-url("scenery.svg");width:min(parent.width * 0.48,308px);x:parent.width - self.width;image-fit:contain;}
+                VerticalLayout {alignment:center;padding-left:20px;spacing:9px;
+                    HorizontalLayout {spacing:12px;alignment:start;
+                        Head {text:"我的待办";font-size:25px;}
+                        Chip {label:Ui.total;kind:-1;} 
+                    }
+                    HorizontalLayout {spacing:10px;alignment:start;
+                        Image {source:@image-url("icons/alarm-clock.svg");colorize:Ui.dim;height:16px;width:16px;}
+                        if Ui.late > 0:Txt {color:Ui.red;text:"\{Ui.late} 项逾期";font-size:13px;font-weight:600;}
+                        Txt {text:Ui.soon > 0 ? "\{Ui.soon} 项即将截止" : Ui.late > 0 ? "查看提醒" : "未来 24 小时没有临近截止的待办";color:Ui.soon > 0 ? Ui.amber : Ui.dim;font-size:13px;}
+                    }
+                }
+                Tap {clicked=>{Ui.act("filter","2");}}
+            }
+            HorizontalLayout {height:38px;spacing:2px;
+                for label[i] in ["全部未完成",Ui.date-filter,"截止提醒"]:Btn {label:label;active:Ui.filter == i;pad:8px;clicked=>{Ui.act("filter",i);}}
+                Flex{}
+                Btn {label:"时间线";icon:@image-url("icons/arrow-up-right.svg");fg:Ui.green;pad:4px;clicked=>{Ui.act("page","1");}}
+            }
+            Panel {height:46px;border-radius:10px;background:Ui.faint;
+                HorizontalLayout {padding-left:14px;padding-right:7px;spacing:2px;
+                    Image {source:@image-url("icons/plus.svg");colorize:Ui.green;width:17px;image-fit:contain;}
+                    Field {flat:true;value <=> Ui.quick;placeholder:"添加待办，回车保存";horizontal-stretch:1;accepted=>{Ui.act("quick","");}}
+                    Btn {label:Ui.quick-date == Ui.today ? "今天" : Ui.quick-date == "" ? "无日期" : Ui.quick-date;outlined:true;icon:@image-url("icons/calendar-clock.svg");fg:Ui.green;size:12px;desired:31px;clicked=>{Ui.act("move","quick");}}
+                }
+            }
+            Rectangle {vertical-stretch:1;
+                if Ui.rows.length == 0:Empty {title:Ui.filter == 0 ? "待办已清空" : "暂时没有待办";help:"在上方输入新事项，按回车保存";}
+                ListView {for r in Ui.rows:Task {item:r;}}
+            }
+        }
+        VerticalLayout {width:max(312px,min(420px,root.width * 0.355));spacing:18px;
+            Panel {height:min(364px,root.height * 0.56);
+                VerticalLayout {padding:16px;spacing:6px;
+                    Mini {}
+                    Rule {}
+                    HorizontalLayout {height:30px;
+                        Small {text:Ui.day-label + "  ·  " + Ui.agenda.length + " 项待办";horizontal-stretch:1;}
+                        Btn {label:"打开日历";size:13px;icon:@image-url("icons/arrow-up-right.svg");fg:Ui.green;pad:3px;clicked=>{Ui.act("page","2");}}
+                    }
+                }
+            }
+            Panel {vertical-stretch:1;
+                VerticalLayout{padding:15px;spacing:6px;
+                    HorizontalLayout {height:34px;spacing:8px;
+                        Image{source:@image-url("icons/notebook-pen.svg");colorize:Ui.green;width:18px;image-fit:contain;}
+                        Head{text:"随手记";}
+                        Small{text:Ui.notes.length;}
+                        Flex{}
+                        Btn{label:"写一条";icon:@image-url("icons/square-pen.svg");fg:Ui.green;pad:4px;clicked=>{Ui.act("note","");}}
+                    }
+                    Rectangle {vertical-stretch:1;
+                        if Ui.notes.length == 0:Empty {title:"随时记下灵感";help:"点「写一条」开始记录";}
+                        ListView {for r in Ui.notes:Note{item:r;}}
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Timeline inherits Rectangle {
+    public function locate(i:int){list.ensure-row-visible(i,instant);}
+    if Ui.rows.length == 0:Empty {title:"没有符合条件的待办";help:"切换筛选条件，或按 Ctrl + N 新建";}
+    list:=ListView {
+        for r in Ui.page == 1 ? Ui.rows : []:Rectangle {
+            height:r.group ? 96px : 72px;
+            left:=Rectangle{x:0;width:144px;
+                if r.group:VerticalLayout {alignment:end;spacing:3px;padding-bottom:8px;
+                    Head {text:r.heading;color:r.day == Ui.today ? Ui.green : Ui.ink;}
+                    HorizontalLayout {alignment:start;spacing:5px;
+                        Small {text:r.sub;}
+                        Btn {icon:@image-url("icons/plus.svg");width:26px;height:26px;hint:"当日新建";clicked=>{Ui.act("new",r.day);}}
+                    }
+                }
+                Rectangle{x:128px;width:1px;background:Ui.line;}
+                if r.group:Rectangle {x:122px;y:46px;width:13px;height:13px;border-radius:7px;background:r.day == Ui.today ? Ui.green : Ui.bg;border-width:2px;border-color:r.day == Ui.today ? Ui.green : Ui.pale;}
+            }
+            Panel {x:154px;width:parent.width - 160px;y:parent.height - 68px;height:68px;border-radius:10px;border-color:r.day == Ui.today ? Ui.green.transparentize(0.55) : Ui.line;
+                if r.uid != "":Task {x:1px;width:parent.width - 2px;item:r;}
+                if r.uid == "":Btn {label:"今天暂无安排，添加待办";icon:@image-url("icons/plus.svg");clicked=>{Ui.act("new",r.day);}}
+            }
+        }
+    }
+}
+
+export component Library inherits Rectangle {
+    VerticalLayout {spacing:14px;
+        HorizontalLayout {height:40px;spacing:6px;
+            Field{placeholder:"搜索资料名或关联待办";value <=> Ui.file-query;edited=>{Ui.act("refresh","");}width:min(280px,root.width * 0.27);}
+            Flex{}
+            for item[i] in ["全部","已关联","未关联"]:Btn {label:item;size:13px;pad:6px;active:i == Ui.link-filter;clicked=>{Ui.act("linked",i);}}
+            Flex{}
+            for key in ["入库日期","名称","大小"]:Btn {label:Ui.sort == key ? key + (Ui.reverse == (key == "名称") ? " ↓" : " ↑") : key;active:Ui.sort == key;clicked=>{Ui.act("sort",key);}}
+            Btn {label:"打开目录";icon:@image-url("icons/folder-open.svg");fg:Ui.green;clicked=>{Ui.act("folder","library");}}
+        }
+        Panel {height:72px;background:Ui.mint;border-width:0;
+            HorizontalLayout {padding:18px;spacing:12px;
+                Image {source:@image-url("icons/archive.svg");width:26px;height:26px;colorize:Ui.green;}
+                Head {text:"本地资料库";} Small {text:"\{Ui.rows.length} 份资料";} Flex{}
+                Txt {text:"拖入文件即可上传   ·   副本保存在程序旁的 library 文件夹";font-size:13px;color:Ui.dim;}
+            }
+            Tap{clicked=>{Ui.act("upload","");}}
+        }
+        Rectangle {vertical-stretch:1;
+            if Ui.rows.length == 0:Empty{title:Ui.file-query == "" ? "资料库还没有文件" : "没有匹配的资料";help:"可一次上传多份资料，关联到不同待办";}
+            ListView {for r in Ui.rows:Rectangle {
+                height:76px;background:h.has-hover ? Ui.faint : transparent;border-radius:10px;
+                h:=Tap{clicked=>{Ui.act("file",r.uid);}}
+                HorizontalLayout {spacing:12px;padding-left:10px;padding-right:8px;
+                    Rectangle {width:48px;Rectangle {height:44px;border-radius:9px;background:Ui.tint(r.kind);
+                        Small {text:r.extra;color:Ui.tone(r.kind);font-weight:700;horizontal-alignment:center;}}
+                    }
+                    VerticalLayout {alignment:center;spacing:5px;horizontal-stretch:1;
+                        Txt {text:r.name;font-weight:600;font-size:15px;}
+                        Small {text:r.meta;}
+                    }
+                    Btn {label:r.tag;icon:@image-url("icons/link-2.svg");fg:Ui.green;clicked=>{Ui.act("file",r.uid);}}
+                    Btn {label:"打开";outlined:true;clicked=>{Ui.act("open",r.uid);}}
+                    Btn {icon:@image-url("icons/folder-open.svg");hint:"定位文件";clicked=>{Ui.act("reveal",r.uid);}}
+                }
+                Rule {y:parent.height - 1px;}
+            }}
+        }
+    }
+}

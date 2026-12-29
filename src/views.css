@@ -1,0 +1,46 @@
+.done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.event {
+  background: var(--tint);
+  display: block;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 100%;
+  margin: 3px 0;
+  font-size: 12px;
+}
+.body,
+pre {
+  height: 45vh;
+  white-space: pre-wrap;
+  overflow: auto;
+  line-height: 1.8;
+  user-select: text;
+}
+.picture {
+  display: block;
+  max-height: 45vh;
+  max-width: 100%;
+  margin: auto;
+}
+.toast,
+.error {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow);
+  z-index: 10;
+  border-radius: 8px;
+  padding: 9px 18px;
+  background: #353746;
+  color: white;
+}
+.error {
+  top: 38px;
+  bottom: auto;
+  background: #b83434;
+}

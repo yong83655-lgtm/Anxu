@@ -1,0 +1,472 @@
+.app {
+  transition: background 0.15s;
+}
+.todayStamp {
+  border-left: 1px solid var(--border);
+  margin-left: 5px;
+  padding-left: 16px;
+  line-height: 18px;
+}
+header .primary {
+  padding: 8px 16px;
+  border-radius: 10px;
+}
+aside .brand {
+  margin-bottom: 20px;
+}
+.brand b em {
+  font-size: 16px;
+}
+aside .storage {
+  color: var(--muted);
+  justify-content: flex-start;
+  background: transparent;
+  font-size: 13px;
+}
+aside button.storage:hover {
+  background: var(--hover);
+}
+aside .storage svg:last-child {
+  width: 14px;
+}
+.small aside .storage :is(i, svg:last-child) {
+  display: none;
+}
+.themes {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.themes button:first-child {
+  font-size: 14px;
+  gap: 11px;
+}
+.tabs button:not(.chosen):hover {
+  color: var(--accent-text);
+}
+.nav {
+  border-radius: 10px;
+}
+.nav.active {
+  background: color-mix(in srgb, var(--accent) 11%, var(--paper));
+}
+.nav.active svg {
+  stroke-width: 2.1px;
+}
+button svg {
+  transition: transform 0.15s;
+}
+button:active:not(:disabled) svg {
+  transform: scale(0.92);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.primary:hover {
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.subtle {
+  color: var(--muted);
+}
+.localPanel {
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.localPanel > small {
+  user-select: text;
+  display: block;
+  margin: 5px 0;
+}
+.folderRow {
+  width: 100%;
+  padding: 9px 6px;
+  gap: 6px;
+}
+.folderRow svg {
+  color: var(--accent-text);
+}
+.shortcuts {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pref .swatch {
+  border-radius: 50%;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  color: white;
+}
+.swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3px var(--focus);
+}
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.toast {
+  border-radius: 12px;
+  background: #1a3539;
+  animation: toastIn 0.18s;
+}
+.toast button {
+  color: #a8efdb;
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    bottom: 24px;
+  }
+}
+.timelineTools,
+.filesTools {
+  padding: 14px var(--pad);
+  gap: 5px;
+  background: var(--paper);
+  flex: none;
+}
+.timelineTools button {
+  font-size: 14px;
+  color: var(--muted);
+}
+.timelineTools .selected {
+  background: var(--tint);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.timelineTools .link {
+  font-size: 13px;
+  color: var(--accent-text);
+}
+header .reminderLink {
+  color: var(--late);
+  font-size: 13px;
+}
+.timeline {
+  flex: 1;
+  background: var(--paper);
+  padding: 12px var(--pad) 36px;
+  scroll-padding-top: 12px;
+  --label: clamp(104px, 10vw, 154px);
+}
+.timeline section {
+  max-width: 1300px;
+  margin: auto;
+  padding: 0 0 22px;
+  position: relative;
+  display: grid;
+  align-items: start;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  gap: 34px;
+  min-height: 124px;
+}
+.timeline section:before {
+  content: '';
+  position: absolute;
+  width: 1px;
+  background: var(--border);
+  left: var(--label);
+  top: 18px;
+  bottom: -18px;
+}
+.timeline section:last-child:before {
+  bottom: 0;
+}
+.timeline section:after {
+  content: '';
+  position: absolute;
+  left: calc(var(--label) - 6px);
+  top: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid color-mix(in srgb, var(--muted) 58%, var(--paper));
+  box-shadow: 0 0 0 5px var(--paper);
+}
+.timeline .isToday:after {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--tint);
+}
+.timeline .isToday .groupLabel b {
+  color: var(--accent-text);
+}
+.timeline .isToday .paper {
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--paper));
+}
+.groupLabel {
+  padding: 5px 10px 0 0;
+  position: sticky;
+  top: 0;
+}
+.groupLabel b {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.groupLabel small {
+  font-size: 12px;
+}
+.groupActions {
+  gap: 4px;
+  margin: 6px 0 0 -5px;
+  color: var(--muted);
+}
+.timeline .paper {
+  padding: 1px 12px;
+  border-radius: 14px;
+}
+.timeline .todoRow {
+  min-height: 66px;
+}
+.filesTools {
+  padding-block: 20px;
+}
+.filesTools label {
+  width: clamp(260px, 32%, 440px);
+  padding: 3px 11px;
+  color: var(--muted);
+  border-radius: 10px;
+}
+.filesTools input {
+  font-size: 14px;
+  color: var(--ink);
+}
+.files {
+  padding: 0 var(--pad) 20px;
+  flex: 1;
+  scroll-padding-top: 54px;
+}
+.fileGrid {
+  display: grid;
+  grid-template-columns: minmax(156px, 2.3fr) minmax(110px, 1.4fr) minmax(72px, 0.55fr) minmax(
+      108px,
+      0.68fr
+    ) 105px;
+  gap: 10px;
+  align-items: center;
+}
+.fileHead {
+  background: var(--panel);
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 13px;
+  border-radius: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.fileHead button {
+  justify-self: start;
+  padding: 4px 0;
+  gap: 6px;
+}
+.fileHead button:hover {
+  color: var(--accent-text);
+  background: transparent;
+}
+.fileHead button:first-child {
+  margin-left: 14px;
+}
+.fileHead button svg {
+  width: 14px;
+}
+.fileRow {
+  min-height: 70px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.17s;
+}
+.fileRow:hover,
+.fileRow:focus-within {
+  background: var(--panel);
+}
+.fileRow b {
+  font-weight: 550;
+}
+.fileName,
+.fileLinks {
+  justify-content: flex-start;
+  font-size: 14px;
+  gap: 10px;
+}
+.fileName:hover,
+.fileLinks:hover {
+  background: none;
+  color: var(--accent-text);
+}
+.fileName {
+  --file: var(--accent-text);
+}
+.fileName[data-type='pdf'] {
+  --file: var(--late);
+}
+.fileName[data-type^='xls'],
+.fileName[data-type='csv'] {
+  --file: var(--ok);
+}
+.fileName[data-type^='doc'],
+.fileName[data-type='txt'] {
+  --file: var(--muted);
+}
+.fileName[data-type^='ppt'] {
+  --file: var(--gold);
+}
+.files .fileName svg.lucide {
+  color: var(--file);
+  width: 35px;
+  height: 37px;
+  border-radius: 10px;
+  padding: 7px;
+  background: color-mix(in srgb, var(--file) 10%, var(--paper));
+}
+.fileLinks {
+  color: var(--muted);
+  padding: 6px 0;
+  gap: 6px;
+}
+.fileLinks.link {
+  color: var(--accent-text);
+}
+.fileActions {
+  gap: 2px;
+  color: var(--muted);
+}
+.fileActions button:hover {
+  color: var(--accent-text);
+  background: var(--tint);
+}
+.fileName small {
+  font-size: 12px;
+  background: var(--quiet);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.libraryFoot {
+  padding: 14px var(--pad);
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+  gap: 7px;
+}
+.schedule {
+  background: var(--paper);
+  padding: 16px var(--pad) 20px;
+  gap: 16px;
+}
+.schedule .plannerPanel {
+  border-radius: 14px;
+}
+.schedule .kind1,
+.scheduleSide .kind1 {
+  --tone: var(--accent-text);
+}
+.schedule .calTools {
+  gap: 4px;
+}
+.scheduleSide .agendaPanel {
+  padding: 10px;
+}
+.schedule .weekHead {
+  background: var(--panel);
+}
+.schedule .nowLine {
+  background: #dc574c;
+}
+.dayGroup.first {
+  border: none;
+}
+.schedule .key {
+  gap: 8px;
+}
+.schedule .agendaItem button span:not(.sideState) {
+  font-weight: 550;
+}
+.dark .schedule .kind2 {
+  --tone: var(--gold);
+}
+.schedule .calTools .tabs {
+  margin-inline: 3px;
+}
+@media (max-width: 1180px) {
+  .schedule {
+    gap: 8px;
+    padding: 10px;
+  }
+  .fileGrid {
+    gap: 4px;
+  }
+  .timeline section {
+    gap: 20px;
+  }
+  .timelineTools,
+  .filesTools {
+    padding-block: 12px;
+  }
+  .timeline .paper {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 710px) {
+  header .primary {
+    padding: 6px 11px;
+  }
+  aside .brand {
+    margin-bottom: 9px;
+  }
+  .schedule {
+    padding-block: 8px;
+  }
+}
+
+header button.primary:has(svg),
+header button.box:has(svg) {
+  padding-inline: 14px;
+  min-height: 37px;
+  gap: 8px;
+}
+.dropCover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: absolute;
+  inset: 16px;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 50;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border: 2px dashed var(--accent-text);
+  border-radius: 18px;
+  color: var(--accent-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+.dropCover svg.lucide {
+  width: 40px;
+  height: 40px;
+}
+.schedule .urgentSlot {
+  --tone: var(--late);
+}
+.app .datePopup {
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 1080px) {
+  header button.primary:has(svg),
+  header button.box:has(svg) {
+    padding-inline: 10px;
+  }
+}

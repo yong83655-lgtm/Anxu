@@ -1,0 +1,101 @@
+.modal .source {
+  max-width: 100%;
+  background: var(--tint);
+}
+.modal .relationHeader {
+  margin-bottom: 6px;
+}
+.modal .picker {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.modal .picker input[type='search'] {
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.modal .checks {
+  padding: 6px 8px;
+  max-height: min(30vh, 200px);
+}
+.modal .checks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  cursor: pointer;
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.modal .checks label:hover {
+  background: var(--panel);
+}
+.modal .checks small {
+  flex-shrink: 0;
+}
+.modal input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.modal input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+.modal .linked {
+  margin-bottom: 5px;
+  max-height: 154px;
+  overflow: auto;
+}
+.modal .linked > .row {
+  width: 100%;
+}
+.modal .linked > .row > .link {
+  flex: 1;
+  justify-content: flex-start;
+}
+.modal .hint {
+  font-size: 12px;
+}
+.modal .picture,
+.modal pre {
+  max-height: 23vh;
+  height: auto;
+  overflow: auto;
+  margin: 8px auto 16px;
+}
+.modal pre {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 14px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.modal .body {
+  height: 35vh;
+}
+.modal .options {
+  margin-top: -3px;
+}
+.modal footer .late {
+  font-size: 13px;
+}
+.toast {
+  max-width: 80%;
+  overflow-wrap: anywhere;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

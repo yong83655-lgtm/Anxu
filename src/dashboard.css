@@ -1,0 +1,577 @@
+.dashboard {
+  --inset: clamp(16px, 1.55vw, 30px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(316px, 28vw, 444px);
+  grid-template-rows: auto minmax(166px, 1fr);
+  column-gap: var(--pad);
+  row-gap: clamp(12px, 2.5vh, 24px);
+  padding: 24px var(--pad);
+  overflow: auto;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.dashboard article {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.dashboard .focusCard {
+  grid-row: span 2;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+}
+.summary {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--accent) 7%, var(--paper)),
+    color-mix(in srgb, var(--accent) 12%, var(--paper))
+  );
+}
+.summary .scenery {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  max-width: 51%;
+  color: var(--accent);
+  pointer-events: none;
+}
+.dark .summary .scenery {
+  color: var(--accent-text);
+}
+.flight {
+  transition: transform 0.48s cubic-bezier(0.18, 0.8, 0.28, 1);
+}
+.summary:hover .flight {
+  transform: translate(10px, -5px);
+}
+.summaryText {
+  position: relative;
+  padding: clamp(16px, 2.55vh, 28px) var(--inset);
+  font-size: 13px;
+}
+.summaryText h2 {
+  font-size: clamp(22px, 1.8vw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+  letter-spacing: 0.5px;
+}
+.summaryText h2 small {
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 15px;
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  text-align: center;
+  background: var(--paper);
+}
+.summaryText .summaryLink {
+  margin-left: -6px;
+  padding: 3px 6px;
+  min-height: 26px;
+  color: var(--muted);
+  gap: 9px;
+}
+.summaryLink strong {
+  font-weight: 550;
+}
+.summaryLink:hover {
+  background: var(--paper);
+}
+.summaryLink svg.lucide {
+  width: 15px;
+}
+.listTools {
+  padding: 11px 1px 10px;
+  gap: 4px;
+}
+.filterTabs {
+  background: none;
+  gap: 16px;
+  padding: 0;
+}
+.filterTabs button,
+.filterTabs .chosen,
+.filterTabs button.chosen {
+  padding: 8px 2px 10px;
+  font-size: 14px;
+  border-radius: 0;
+  position: relative;
+  background: none;
+  box-shadow: none;
+}
+.filterTabs button:hover {
+  color: var(--accent-text);
+}
+.filterTabs button:after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 2.5px;
+  border-radius: 10px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.18s;
+}
+.filterTabs button.chosen:after {
+  transform: scaleX(1);
+}
+.dashboard .link,
+.files .link,
+.modal .link {
+  font-size: 13px;
+  gap: 5px;
+}
+.dashboard .link {
+  padding: 4px;
+}
+.quick {
+  border-radius: 12px;
+  flex: none;
+  min-height: 46px;
+  padding: 5px 7px;
+}
+.quick:focus-within {
+  background: var(--paper);
+}
+.quick .pickDate {
+  font-size: 13px;
+  color: var(--accent-text);
+  padding: 4px 9px;
+  min-height: 31px;
+  gap: 6px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+.quick button:first-child {
+  color: var(--accent-text);
+}
+.quick .pickDate:hover,
+.quick .pickDate[data-state='open'] {
+  background: var(--tint);
+}
+.daily {
+  margin-top: 9px;
+  scrollbar-gutter: stable;
+  flex: 1;
+  margin-right: -6px;
+  padding-right: 2px;
+}
+.daily .center {
+  padding-top: 30px;
+}
+.daily .center > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--accent-text);
+}
+.daily,
+.timeline section,
+.files,
+.schedule,
+.notes {
+  animation: appear 0.2s ease-out;
+}
+.app .attention,
+.timelineTools b {
+  background: color-mix(in srgb, var(--late) 10%, var(--paper));
+  color: var(--late);
+  font-size: 12px;
+  border-radius: 9px;
+  min-width: 22px;
+  line-height: 20px;
+  font-weight: 650;
+  padding: 0 6px;
+}
+.app .nav.active .attention {
+  background: var(--paper);
+}
+.todoRow {
+  min-height: clamp(62px, 8vh, 78px);
+  gap: 4px;
+  position: relative;
+  padding: 0 5px;
+  border-radius: 12px;
+  transition: background-color 0.18s;
+}
+.todoRow:after {
+  content: '';
+  position: absolute;
+  left: 42px;
+  right: 8px;
+  bottom: 0;
+  height: 1px;
+  background: var(--border);
+}
+.todoRow:last-child:after,
+.todoRow:hover:after {
+  opacity: 0;
+}
+.todoRow:hover,
+.todoRow:focus-within {
+  background: var(--panel);
+}
+.todoRow .dot:hover {
+  background: var(--tint);
+}
+.todoRow .dot:empty:before {
+  border: 1.5px solid color-mix(in srgb, var(--muted) 75%, var(--border));
+  width: 16px;
+  height: 16px;
+}
+.todoRow .dot:empty:hover:before {
+  border-color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+.todoRow .checked svg {
+  background: var(--accent);
+  color: white;
+  padding: 3px;
+  stroke-width: 3px;
+  border-radius: 50%;
+  animation: checkIn 0.22s;
+}
+@keyframes checkIn {
+  0% {
+    transform: scale(0.65);
+  }
+  60% {
+    transform: scale(1.13);
+  }
+}
+.todoRow.urgent,
+.todoRow.kind0 {
+  --tone: var(--late);
+}
+.todoRow .todoMain {
+  flex: 1;
+  padding: 9px 5px;
+  gap: 9px;
+  text-align: left;
+}
+.todoMain:hover {
+  background: none;
+}
+.todoTitle {
+  flex: 1;
+  min-width: 0;
+}
+.todoTitle b {
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 23px;
+}
+.todoTitle small {
+  margin-top: 3px;
+  gap: 13px;
+  flex-wrap: wrap;
+  row-gap: 1px;
+  line-height: 18px;
+  font-size: 12px;
+}
+.todoTitle small span {
+  gap: 4px;
+}
+.todoTitle small svg,
+.badge svg {
+  width: 14px;
+  height: 14px;
+}
+.todoRow .pickDate,
+.todoRow .starBtn:not(.gold) {
+  color: var(--muted);
+}
+.todoRow .starBtn.gold svg {
+  color: color-mix(in srgb, var(--gold) 50%, #ffbd4a);
+  animation: checkIn 0.24s;
+}
+.todoRow .pickDate[data-state='open'],
+.todoRow .pickDate:hover {
+  background: var(--tint);
+  color: var(--accent-text);
+}
+.badge {
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--tone);
+  font-size: 12px;
+  line-height: 20px;
+  padding: 3px 9px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--paper));
+  border-radius: 7px;
+}
+.urgent .badge {
+  color: white;
+  background: #b93e35;
+}
+.mini,
+.memo {
+  padding: 16px var(--inset) 12px;
+}
+.sectionTitle {
+  gap: 8px;
+  flex: none;
+}
+.sectionTitle h3 {
+  font-size: 17px;
+  letter-spacing: 0.2px;
+}
+.sectionTitle > button:not(.link) {
+  padding: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.monthBar {
+  gap: 5px;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  gap: 3px;
+  margin: 10px 0 13px;
+}
+.days small {
+  line-height: 24px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.days button {
+  position: relative;
+  width: clamp(32px, 4.4vh, 42px);
+  min-height: 0;
+  aspect-ratio: 1;
+  line-height: 1;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 11px;
+}
+.days button.out {
+  color: var(--muted);
+  font-weight: 400;
+}
+.days button.current {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent-text);
+}
+.days button.chosenDay {
+  color: #fff;
+  background: var(--accent);
+  font-weight: 650;
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 21%, transparent);
+}
+.days button b {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tone);
+  bottom: 3px;
+}
+.days button.chosenDay b {
+  background: white;
+}
+.miniFoot {
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.miniFoot small {
+  gap: 6px;
+}
+.miniFoot small svg {
+  width: 15px;
+}
+.memo .sectionTitle {
+  margin-bottom: 8px;
+}
+.notes {
+  flex: 1;
+}
+.memoRow {
+  padding: 6px 0;
+  gap: 6px;
+  border-radius: 9px;
+}
+.memoRow:hover,
+.memoRow:focus-within {
+  background: var(--panel);
+}
+.memoRow button:last-child {
+  font-size: 12px;
+  padding: 4px;
+  gap: 5px;
+}
+.memoRow button:last-child:not(.link) {
+  color: var(--muted);
+}
+.memoRow .memoName {
+  display: block;
+  flex: 1;
+  text-align: left;
+  padding: 6px 4px;
+}
+.memoRow .memoName:hover {
+  background: none;
+}
+.memoRow svg {
+  width: 14px;
+  height: 14px;
+}
+.noteMark {
+  width: 32px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--quiet);
+  color: var(--muted);
+}
+.noteMark.fav {
+  background: color-mix(in srgb, var(--gold) 9%, var(--paper));
+}
+.noteMark svg {
+  width: 16px;
+  height: 16px;
+}
+.memoName b {
+  font-weight: 550;
+}
+.memoName small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.blankMemo {
+  height: 100%;
+  width: 100%;
+  white-space: normal;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+.datePopup {
+  background: var(--paper);
+  width: 296px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 16px 9px;
+  box-shadow:
+    0 8px 30px #0624211c,
+    0 3px 6px #1123210a;
+  z-index: 24;
+  animation: appear 0.14s ease-out;
+}
+.datePopup .days {
+  gap: 2px;
+  margin: 3px 0 8px;
+}
+.datePopup .days button {
+  width: 32px;
+  font-size: 13px;
+}
+.datePopup h3 {
+  font-size: 15px;
+}
+.shortcutsDate {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.shortcutsDate button {
+  flex: 1;
+  color: var(--accent-text);
+  background: var(--tint);
+  font-size: 13px;
+}
+.shortcutsDate button:hover {
+  background: var(--accent);
+  color: white;
+}
+.clearDate {
+  width: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 1210px) {
+  .dashboard {
+    --inset: 14px;
+  }
+  .filterTabs {
+    gap: 12px;
+  }
+  .todoRow {
+    gap: 1px;
+    padding: 0 2px;
+  }
+  .todoRow .todoMain {
+    padding-inline: 3px;
+  }
+  .todoTitle b {
+    font-size: 14px;
+  }
+  .badge {
+    padding-inline: 6px;
+  }
+  .noteMark {
+    width: 26px;
+    height: 30px;
+  }
+  .miniFoot small {
+    font-size: 12px;
+  }
+}
+@media (max-height: 760px) {
+  .dashboard {
+    row-gap: 12px;
+    padding-block: 14px;
+    grid-template-rows: auto minmax(144px, 1fr);
+  }
+  .days {
+    margin: 4px 0 7px;
+    gap: 1px;
+  }
+  .days button {
+    width: 30px;
+    font-size: 13px;
+  }
+  .days button b {
+    height: 4px;
+    width: 4px;
+    bottom: 2px;
+  }
+  .miniFoot {
+    padding-top: 3px;
+  }
+  .mini,
+  .memo {
+    padding-block: 9px;
+  }
+  .summaryText {
+    padding-block: 12px;
+  }
+  .summaryText h2 {
+    font-size: 22px;
+  }
+  .listTools {
+    padding-block: 6px;
+  }
+  .todoRow {
+    min-height: 61px;
+  }
+}

@@ -1,0 +1,75 @@
+import {Dialogs} from "dialogs.slint";
+import {Palette} from "std-widgets.slint";
+import {Ui, Row, Day, Btn, Tap, Chip, Txt, Head, Small, Flex, Rule, Panel} from "base.slint";
+import {Home, Timeline, Library} from "work.slint";
+import {Schedule} from "calendar.slint";
+export { Ui, Row, Day }
+component Sidebar inherits Rectangle {
+    in property <bool> narrow;
+    width:narrow ? 66px : 200px;background:Ui.rail;
+    VerticalLayout {padding:root.narrow ? 9px : 14px;spacing:8px;
+        HorizontalLayout {height:55px;spacing:9px;
+            if !root.narrow:Image{source:@image-url("../../logo.svg");width:34px;image-fit:contain;}
+            if !root.narrow:Head {text:"案序 R";font-size:20px;horizontal-stretch:1;}
+            Btn {icon:@image-url("icons/panel-left.svg");hint:"收起或展开";clicked=>{Ui.compact = !Ui.compact;}}
+        }
+        Btn{icon:@image-url("icons/search.svg");label:root.narrow ? "" : "搜索          Ctrl K";hint:"搜索";outlined:true;left:!root.narrow;width:100%;height:38px;clicked=>{Ui.act("search","");}}
+        Rectangle {height:34px;
+            if !root.narrow:Small {x:12px;text:"工作空间";vertical-alignment:bottom;}
+        }
+        for label[i] in ["工作台","待办","资料库"]:Rectangle{height:44px;
+            Btn {width:100%;height:44px;desired:44px;left:!root.narrow;pad:14px;
+                icon:i == 0 ? @image-url("icons/layout-dashboard.svg") : i == 1 ? @image-url("icons/circle-check.svg") : @image-url("icons/archive.svg");
+                label:root.narrow ? "" : label;hint:label;active:(Ui.page == 0 ? 0 : Ui.page == 4 ? 2 : 1) == i;
+                clicked=>{Ui.act("page",i == 2 ? "4" : i == 1 ? "1" : "0");}
+            }
+            if i == 1 && Ui.soon + Ui.late > 0 && !root.narrow:Chip {x:parent.width - self.width - 8px;label:Ui.soon + Ui.late;kind:3;}
+        }
+        Rectangle {vertical-stretch:1;}
+        Btn {icon:@image-url("icons/folder-open.svg");label:root.narrow ? "" : "便携工作区";hint:"打开工作区";size:13px;width:100%;left:!root.narrow;clicked=>{Ui.act("folder","");}}
+        Rule{}
+        HorizontalLayout {height:38px;
+            Btn {label:root.narrow ? "" : "设置";hint:"设置与关于";icon:@image-url("icons/settings.svg");clicked=>{Ui.act("settings","");}}
+            if !root.narrow:Flex{}
+            if !root.narrow:Btn {icon:Ui.dark ? @image-url("icons/sun.svg") : @image-url("icons/moon.svg");hint:"切换外观";clicked=>{Ui.act("dark","");}}
+        }
+    }
+}
+export component App inherits Window {
+    title:"案序 R";icon:@image-url("../../logo.svg");
+    min-width:940px;min-height:620px;preferred-width:1380px;preferred-height:806px;
+    default-font-family:"Microsoft YaHei UI";default-font-size:14px;background:Ui.bg;
+    public function locate(i:int){timeline.locate(i);}
+    HorizontalLayout {x:0;y:0;width:100%;height:100%;
+        Sidebar {narrow:Ui.compact || root.width < 1110px;}
+        Rectangle {width:1px;background:Ui.line;}
+        VerticalLayout {horizontal-stretch:1;
+            HorizontalLayout {height:72px;padding-left:28px;padding-right:28px;spacing:10px;
+                Head {text:Ui.page == 0 ? "工作台" : Ui.page == 4 ? "资料库" : "待办";font-size:23px;}
+                if Ui.page == 0:Small {text:"  |     " + Ui.stamp;}
+                if Ui.page > 0 && Ui.page < 4:Btn {icon:@image-url("icons/list-tree.svg");label:"时间线";active:Ui.page == 1;clicked=>{Ui.act("page","1");}}
+                if Ui.page > 0 && Ui.page < 4:Btn {icon:@image-url("icons/calendar-days.svg");label:"日历";active:Ui.page >= 2;clicked=>{Ui.act("page","2");}}
+                Flex{}
+                Btn {label:Ui.page == 4 ? "上传资料" : "新建待办";primary:true;pad:16px;desired:38px;icon:Ui.page == 4 ? @image-url("icons/upload.svg") : @image-url("icons/plus.svg");clicked=>{Ui.act(Ui.page == 4 ? "upload" : "new",Ui.page >= 2 || (Ui.page == 0 && Ui.filter == 1) ? Ui.date : Ui.today);}}
+            }
+            Rule{}
+            VerticalLayout {padding:root.width < 1180px ? 16px : 26px;spacing:10px;
+                if Ui.page >= 1 && Ui.page < 4:HorizontalLayout {height:34px;spacing:4px;
+                    for f[i] in ["全部","未完成","截止提醒","已完成"]:Btn {active:Ui.filter == i;label:i == 2 ? f + "  " + (Ui.soon + Ui.late) : f;clicked=>{Ui.act("filter",i);}}
+                    Flex{}
+                    if Ui.page == 1:Btn {icon:@image-url("icons/calendar-days.svg");label:"定位今天";fg:Ui.green;clicked=>{Ui.act("locate","");}}
+                }
+                Rectangle {vertical-stretch:1;clip:true;
+                    if Ui.page == 0:Home{}
+                    timeline:=Timeline {visible:Ui.page == 1;}
+                    if Ui.page == 2 || Ui.page == 3:Schedule{}
+                    if Ui.page == 4:Library{}
+                }
+            }
+        }
+    }
+    Dialogs{}
+    property <bool> night:Ui.dark;
+    changed night=>{Palette.color-scheme = Ui.dark ? dark : light;}
+    init=>{Palette.color-scheme = Ui.dark ? dark : light;}
+}

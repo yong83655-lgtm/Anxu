@@ -1,0 +1,169 @@
+export struct Row {
+    uid:string, name:string, meta:string, tag:string, kind:int, star:bool, done:bool,
+    day:string, heading:string, sub:string, group:bool, chosen:bool, extra:string,
+    start:int, span:int, lane:int, lanes:int,
+}
+export struct Day {
+    date:string, n:int, active:bool, today:bool, outside:bool, lunar:string,
+    count:int, late:bool, entries:[Row], anytime:[Row], timed:[Row],
+}
+export global Ui {
+    callback act(string,string);
+    callback slot(string,int,int);
+    in-out property <bool> dark;
+    in-out property <bool> compact;
+    in-out property <bool> dragging;
+    in-out property <bool> busy;
+    in-out property <int> page;
+    in-out property <int> filter;
+    in-out property <int> total;
+    in-out property <int> late;
+    in-out property <int> soon;
+    in-out property <int> minute;
+    in-out property <string> today;
+    in-out property <string> stamp;
+    in-out property <string> month;
+    in-out property <string> range;
+    in-out property <string> date;
+    in-out property <string> day-label;
+    in-out property <[Day]> days;
+    in-out property <[Day]> week;
+    in-out property <[Row]> rows;
+    in-out property <[Row]> notes;
+    in-out property <[Row]> agenda;
+    in-out property <string> root-path;
+    in-out property <string> quick;
+    in-out property <string> quick-date;
+    in-out property <string> file-query;
+    in-out property <string> sort;
+    in-out property <bool> reverse;
+    in-out property <int> link-filter;
+    in-out property <string> date-filter;
+    in-out property <string> modal;
+    in-out property <string> title;
+    in-out property <string> name;
+    in-out property <string> body;
+    in-out property <string> due;
+    in-out property <string> begin;
+    in-out property <string> end;
+    in-out property <string> source;
+    in-out property <string> detail;
+    in-out property <string> query;
+    in-out property <string> selected;
+    in-out property <int> cursor;
+    in-out property <[Row]> options;
+    in-out property <bool> existing;
+    in-out property <bool> managed;
+    in-out property <bool> pinned;
+    in-out property <bool> dirty;
+    in-out property <bool> finished;
+    in-out property <image> picture;
+    in-out property <bool> has-pic;
+    in-out property <bool> picker;
+    in-out property <string> pick-title;
+    in-out property <[Day]> pick-days;
+    in-out property <string> confirm;
+    in-out property <string> toast;
+    in-out property <bool> undo;
+    in-out property <color> ink: dark ? #e6f0f0 : #172f39;
+    in-out property <color> dim: dark ? #a2bbbf : #54707d;
+    in-out property <color> pale: dark ? #61797f : #94a8ae;
+    in-out property <color> bg: dark ? #17232a : #ffffff;
+    in-out property <color> rail: dark ? #101a20 : #f3f8f8;
+    in-out property <color> faint: dark ? #21333b : #f6f9f9;
+    in-out property <color> line: dark ? #32474e : #dee9ea;
+    in-out property <color> mint: dark ? #193f40 : #e5f4f1;
+    in-out property <color> green: dark ? #62d7c4 : #057769;
+    in-out property <color> red: dark ? #ff9989 : #bb3f35;
+    in-out property <color> rose: dark ? #482f32 : #fceeed;
+    in-out property <color> amber: dark ? #ffc578 : #b75a12;
+    in-out property <color> gold: dark ? #443729 : #fff4e5;
+    public pure function tone(k:int)->color {return k == 4 ? Ui.dim : k >= 2 ? Ui.red : k == 1 ? Ui.amber : Ui.green;}
+    public pure function tint(k:int)->color {return k == 4 ? Ui.rail : k >= 2 ? Ui.rose : k == 1 ? Ui.gold : Ui.mint;}
+}
+export component Txt inherits Text {
+    color: Ui.ink; font-size:14px; vertical-alignment:center; overflow:elide;
+}
+export component Small inherits Txt {font-size:12px;color:Ui.dim;}
+export component Head inherits Txt {font-size:17px;font-weight:700;}
+export component Flex inherits Rectangle {horizontal-stretch:1;min-width:0;}
+export component Rule inherits Rectangle { height:1px;background:Ui.line; }
+export component Panel inherits Rectangle {
+    background:Ui.bg; border-width:1px;border-color:Ui.line;border-radius:14px;
+}
+export component Tap inherits TouchArea {mouse-cursor:pointer;}
+export component Chip inherits Rectangle {
+    in property <string> label;
+    in property <int> kind;
+    preferred-height:24px;width:txt.preferred-width + 18px;
+    Rectangle {height:24px;border-radius:7px;
+    background:root.kind == -1 ? Ui.bg : root.kind == 2 ? #c34638 : Ui.tint(root.kind);}
+    txt:=Small{text:root.label; color:root.kind == 2 ? white : Ui.tone(root.kind);font-weight:600;horizontal-alignment:center;}
+}
+export component Btn inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> hint;
+    in property <color> fg:primary ? white : active ? Ui.green : Ui.dim;
+    in property <bool> active;
+    in property <bool> outlined;
+    in property <bool> primary;
+    in property <bool> left;
+    in property <length> size:14px;
+    in property <length> icon-size:17px;
+    in property <length> pad:10px;
+    callback clicked();
+    accessible-role:button;
+    accessible-label: hint == "" ? label : hint;
+    accessible-action-default=>{ root.clicked(); }
+    preferred-height:34px;preferred-width: label == "" ? 34px : content.preferred-width + pad * 2;
+    horizontal-stretch:0;vertical-stretch:0;
+    in property <length> desired:34px;
+    Rectangle {height:min(root.height,root.desired);border-radius:8px;
+    background:root.primary ? (t.pressed ? #045f55 : t.has-hover ? #099482 : #08796d) : t.pressed ? Ui.line : root.active ? Ui.mint : t.has-hover ? Ui.line.transparentize(0.35) : root.outlined ? Ui.bg : transparent;
+    border-color:Ui.line;border-width:root.outlined ? 1px : 0;
+    animate background { duration:100ms; }}
+    content:=HorizontalLayout {
+        x:root.left ? root.pad : (root.width - self.width)/2;
+        width:min(root.width,self.preferred-width);
+        spacing:7px;alignment:center;
+        if root.icon.width > 0 : Image {width:root.icon-size;image-fit:contain;source:root.icon;colorize:root.fg;}
+        if root.label != "" : Txt {text:root.label;font-size:root.size;font-weight:root.active || root.primary ? 650 : 450;color:root.fg;}
+    }
+    t:=Tap {clicked=>{root.clicked();}}
+}
+export component Field inherits Rectangle {
+    in property <string> placeholder;
+    in-out property <string> value <=> inp.text;
+    in property <bool> flat;
+    in property <length> size:14px;
+    callback accepted();
+    callback edited();
+    callback moved(int);
+    forward-focus:inp;
+    min-width:40px;preferred-height:38px;vertical-stretch:0;
+    border-width:flat ? 0 : 1px;border-color:inp.has-focus ? Ui.green : Ui.line;
+    background:flat ? transparent : Ui.faint;border-radius:8px;
+    if root.value == "":Txt {x:10px;width:parent.width - 20px;text:root.placeholder;color:Ui.dim;font-size:root.size;}
+    inp:=TextInput {
+        x:10px;width:parent.width - 20px;single-line:true;
+        font-size:root.size;color:Ui.ink;vertical-alignment:center;
+        selection-background-color:#108678;
+        accepted=>{root.accepted();}
+        edited=>{root.edited();}
+        key-pressed(e)=>{
+            if e.text == Key.UpArrow {root.moved(-1);return accept;}
+            if e.text == Key.DownArrow {root.moved(1);return accept;}
+            return reject;
+        }
+    }
+}
+export component Empty inherits Rectangle {
+    in property <string> title;
+    in property <string> help;
+    VerticalLayout {alignment:center;spacing:6px;
+        Image {source:@image-url("icons/circle-check.svg");width:32px;height:32px;colorize:Ui.green;}
+        Txt {text:root.title;horizontal-alignment:center;font-weight:600;}
+        Small {text:root.help;horizontal-alignment:center;}
+    }
+}
